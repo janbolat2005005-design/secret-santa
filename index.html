@@ -129,7 +129,7 @@ textarea{min-height:84px;resize:vertical}
         <div class="t"><b id="s">00</b><small>секунд</small></div>
       </div>
       <p class="when" id="when">Вручение подарков: <strong>18.12.2026 в 17:00</strong> (время может быть изменено)</p>
-      <a class="btn" href="https://santa-secret.ru/box/1rD9wY?join=m9PDGW1zyM2gpRe" target="_blank" rel="noopener" style="display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Записаться в игру</a>
+      <a class="btn" href="#join" style="display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Записаться в игру</a>
     </div>
     <svg class="gift" viewBox="0 0 400 420" role="img" aria-label="Подарок с бантом">
       <ellipse cx="200" cy="400" rx="150" ry="14" fill="#000" opacity=".25"/>
@@ -165,20 +165,41 @@ textarea{min-height:84px;resize:vertical}
 <section class="band" id="join" style="padding-top:8px">
   <div class="wrap">
     <h2>Регистрация и жеребьёвка</h2>
+    <p class="muted" id="jstat">Запишитесь сами: имя, пожелание к подарку и PIN из 4 цифр. После жеребьёвки по имени и PIN вы увидите своего подопечного.</p>
+    <div class="chips"><button class="chip" id="tR" aria-pressed="true">Записаться</button><button class="chip" id="tM" aria-pressed="false">Мой подопечный</button></div>
     <div class="reg">
-      <div class="box">
-        <h3>Записаться в игру</h3>
-        <p>Регистрация проходит в нашей коробке на сайте «Тайный Санта». Укажите имя и пожелания к подарку — после жеребьёвки там же появится ваш подопечный.</p>
-        <a class="btn" href="https://santa-secret.ru/box/1rD9wY?join=m9PDGW1zyM2gpRe" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:14px 28px;border-radius:999px;font-weight:700;text-decoration:none">Зарегистрироваться</a>
+      <div class="box" id="pR">
+        <h3>Я участвую!</h3>
+        <form id="fr">
+          <label for="rn">Имя и фамилия</label><input id="rn" maxlength="60" autocomplete="name">
+          <label for="rw">Пожелания к подарку (необязательно)</label><textarea id="rw" maxlength="300" placeholder="Например: люблю кофе, не ем сладкое, собираю магниты"></textarea>
+          <label for="rp">Придумайте PIN — 4 цифры</label><input id="rp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+          <p class="muted" style="margin:6px 0 0">Запомните PIN: по нему вы увидите подопечного. С тем же именем и PIN можно изменить пожелание.</p>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="rb">Зарегистрироваться</button></div>
+          <p class="err" id="rerr"></p>
+        </form>
       </div>
-      <div class="box">
-        <h3>Как это работает</h3>
-        <ol style="margin:0;padding-left:20px">
-          <li>Нажмите «Зарегистрироваться» и следуйте подсказкам сайта.</li>
-          <li>Впишите имя и что хотели бы получить в подарок.</li>
-          <li>Организатор проводит жеребьёвку, когда все запишутся.</li>
-          <li>После жеребьёвки откройте коробку — там будет ваш подопечный.</li>
-        </ol>
+      <div class="box" id="pM" hidden>
+        <h3>Вскрыть конверт</h3>
+        <form id="fm">
+          <label for="mn">Ваше имя (как при регистрации)</label><input id="mn" maxlength="60" autocomplete="name">
+          <label for="mp">Ваш PIN</label><input id="mp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="mb">Узнать подопечного</button><button class="ghost" type="button" id="lv">Выйти из игры</button></div>
+          <p class="err" id="merr"></p>
+        </form>
+        <div id="mres"></div>
+      </div>
+      <div>
+        <div class="box"><h3>Участники</h3><div class="count" id="cnt">—</div><div class="people" id="people"></div>
+          <button class="ghost" id="adm" style="margin-top:16px;font-size:14px;min-height:40px">Я организатор</button></div>
+        <div class="box admin" id="pA" hidden style="margin-top:16px">
+          <h3>Панель организатора</h3>
+          <label for="ap">Пароль организатора</label><input id="ap" type="password" autocomplete="off">
+          <div class="row" style="margin-top:16px"><button class="btn" id="go">Провести жеребьёвку</button><button class="ghost" id="rs">Отменить жеребьёвку</button></div>
+          <label for="rmn">Удалить участника (до жеребьёвки)</label>
+          <div class="row"><input id="rmn" style="flex:1 1 180px" placeholder="Имя как в списке"><button class="ghost" id="rm">Удалить</button></div>
+          <p class="err" id="aerr"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -305,6 +326,56 @@ $('wheel').innerHTML=fines.map((f,i)=>{const a0=(i*90-90)*Math.PI/180,a1=((i+1)*
 let rot=0;
 $('spin').onclick=()=>{const i=Math.floor(Math.random()*4);rot+=1440+((360-(i*90+45)-(rot%360))+360)%360;$('wheel').style.transform=`rotate(${rot}deg)`;$('verdict').textContent='Суд совещается…';$('spin').disabled=true;
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{$('verdict').textContent='Приговор: '+fines[i].toLowerCase()+'!';$('spin').disabled=false},red?100:4100)};
+
+/* registration via Google Apps Script */
+const API='__API__';
+const setErr=(id,t)=>{$(id).textContent=t||''};
+const call=async q=>{const r=await fetch(API+'?'+new URLSearchParams(q));return r.json()};
+const tabs=w=>{$('tR').setAttribute('aria-pressed',w==='R');$('tM').setAttribute('aria-pressed',w==='M');$('pR').hidden=w!=='R';$('pM').hidden=w!=='M'};
+$('tR').onclick=()=>tabs('R');$('tM').onclick=()=>tabs('M');
+$('adm').onclick=()=>{$('pA').hidden=!$('pA').hidden};
+let drawn=false;
+const store=(n,p)=>{try{localStorage.setItem('santa',JSON.stringify({n,p}))}catch(_){}};
+try{const s=JSON.parse(localStorage.getItem('santa')||'null');if(s){$('mn').value=s.n;$('mp').value=s.p}}catch(_){}
+const refresh=async()=>{
+  if(!API.startsWith('https://')){$('jstat').textContent='Регистрация откроется совсем скоро.';$('fr').querySelectorAll('input,textarea,button').forEach(x=>x.disabled=true);return}
+  try{const d=await call({a:'list'});if(!d.ok)return;drawn=d.drawn;
+    $('cnt').textContent=d.names.length;
+    $('people').innerHTML=d.names.length?d.names.map(n=>`<span>${esc(n)}</span>`).join(''):'<p class="muted" style="margin:0">Пока никого — будьте первым!</p>';
+    $('jstat').textContent=drawn?'Жеребьёвка проведена! Откройте «Мой подопечный», введите имя и PIN.':'Запишитесь сами: имя, пожелание к подарку и PIN из 4 цифр. После жеребьёвки по имени и PIN вы увидите своего подопечного.';
+    $('rb').disabled=drawn;$('lv').hidden=drawn;if(drawn&&!$('pR').hidden)tabs('M');
+  }catch(_){$('jstat').textContent='Не удаётся связаться с базой. Проверьте интернет и обновите страницу.'}
+};
+const busy=(b,on,t)=>{$(b).disabled=on;if(t)$(b).textContent=t};
+$('fr').onsubmit=async e=>{e.preventDefault();const n=$('rn').value.trim(),w=$('rw').value.trim(),p=$('rp').value.trim();
+  if(n.length<2)return setErr('rerr','Укажите имя.');if(!/^\d{4}$/.test(p))return setErr('rerr','PIN — ровно 4 цифры.');
+  setErr('rerr','');busy('rb',true,'Сохраняем…');
+  try{const d=await call({a:'reg',name:n,wish:w,pin:p});if(!d.ok)setErr('rerr',d.error);else{store(n,p);$('mn').value=n;$('mp').value=p;$('fr').reset();toast('Вы в игре, '+n+'!');refresh()}}
+  catch(_){setErr('rerr','Нет связи. Попробуйте ещё раз.')}
+  busy('rb',drawn,'Зарегистрироваться')};
+$('fm').onsubmit=async e=>{e.preventDefault();$('mres').innerHTML='';const n=$('mn').value.trim(),p=$('mp').value.trim();
+  if(!n||!p)return setErr('merr','Введите имя и PIN.');setErr('merr','');busy('mb',true,'Проверяем…');
+  try{const d=await call({a:'me',name:n,pin:p});
+    if(!d.ok)setErr('merr',d.error);
+    else if(d.waiting){$('mres').innerHTML='<div class="wishbox"></div>';$('mres').firstChild.textContent=d.name+', вы зарегистрированы. Жеребьёвка ещё не проведена — загляните позже!'}
+    else{store(n,p);$('mres').innerHTML='<button class="env" id="env" style="margin-top:16px"><b>✉</b><small>Нажмите, чтобы вскрыть. Убедитесь, что никто не смотрит в экран!</small></button>';
+      $('env').onclick=()=>{$('env').innerHTML='<small>Вы — Тайный Санта для</small><b></b><small>Тсс… никому не говорите</small>';$('env').querySelector('b').textContent=d.ward;
+        if(d.wish&&!$('mres').querySelector('.wishbox')){const x=document.createElement('div');x.className='wishbox';x.textContent='Пожелания подопечного: '+d.wish;$('mres').appendChild(x)}}}
+  }catch(_){setErr('merr','Нет связи. Попробуйте ещё раз.')}
+  busy('mb',false,'Узнать подопечного')};
+let sureLv=false;
+$('lv').onclick=async()=>{const n=$('mn').value.trim(),p=$('mp').value.trim();if(!n||!p)return setErr('merr','Введите имя и PIN.');
+  if(!sureLv){sureLv=true;$('lv').textContent='Точно выйти?';setTimeout(()=>{sureLv=false;$('lv').textContent='Выйти из игры'},4000);return}
+  sureLv=false;$('lv').textContent='Выйти из игры';
+  try{const d=await call({a:'leave',name:n,pin:p});if(!d.ok)setErr('merr',d.error);else{toast('Вы вышли из игры');refresh()}}catch(_){setErr('merr','Нет связи.')}};
+const admin=async(q,msg)=>{const pass=$('ap').value;if(!pass)return setErr('aerr','Введите пароль.');setErr('aerr','Секунду…');
+  try{const d=await call(Object.assign({pass},q));setErr('aerr',d.ok?'':d.error);if(d.ok){toast(msg);refresh()}}catch(_){setErr('aerr','Нет связи.')}};
+let sureRs=false;
+$('go').onclick=()=>admin({a:'draw'},'Жеребьёвка проведена!');
+$('rs').onclick=()=>{if(!sureRs){sureRs=true;$('rs').textContent='Точно отменить?';setTimeout(()=>{sureRs=false;$('rs').textContent='Отменить жеребьёвку'},4000);return}
+  sureRs=false;$('rs').textContent='Отменить жеребьёвку';admin({a:'reset'},'Жеребьёвка отменена')};
+$('rm').onclick=()=>{const n=$('rmn').value.trim();if(!n)return setErr('aerr','Впишите имя.');admin({a:'remove',name:n},'Участник удалён')};
+refresh();setInterval(refresh,30000);
 
 /* snow */
 const c=$('snow'),x=c.getContext('2d');let W,H,f=[];

@@ -129,7 +129,7 @@ textarea{min-height:84px;resize:vertical}
         <div class="t"><b id="s">00</b><small>секунд</small></div>
       </div>
       <p class="when" id="when">Вручение подарков: <strong>18.12.2026 в 17:00</strong> (время может быть изменено)</p>
-      <a class="btn" href="#join" style="display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">К жеребьёвке</a>
+      <a class="btn" href="https://santa-secret.ru/box/1rD9wY?join=m9PDGW1zyM2gpRe" target="_blank" rel="noopener" style="display:inline-block;margin-top:16px;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none">Записаться в игру</a>
     </div>
     <svg class="gift" viewBox="0 0 400 420" role="img" aria-label="Подарок с бантом">
       <ellipse cx="200" cy="400" rx="150" ry="14" fill="#000" opacity=".25"/>
@@ -164,32 +164,20 @@ textarea{min-height:84px;resize:vertical}
 
 <section class="band" id="join" style="padding-top:8px">
   <div class="wrap">
-    <h2>Жеребьёвка</h2>
-    <p class="muted">Организатор вписывает участников и рассылает каждому личный код. Участник вводит код здесь и узнаёт своего подопечного. Сервер и интернет не нужны.</p>
-    <div class="chips"><button class="chip" id="tabU" aria-pressed="true">Я участник</button><button class="chip" id="tabO" aria-pressed="false">Я организатор</button></div>
+    <h2>Регистрация и жеребьёвка</h2>
     <div class="reg">
-      <div class="box" id="pU">
-        <h3>Вскрыть конверт</h3>
-        <form id="fu"><label for="code">Ваш секретный код</label><input id="code" autocomplete="off" spellcheck="false" placeholder="SANTA-…">
-        <div class="row" style="margin-top:16px"><button class="btn" type="submit">Узнать подопечного</button></div><p class="err" id="uerr"></p></form>
-        <div id="ures"></div>
-      </div>
-      <div class="box admin" id="pO" hidden>
-        <h3>Панель организатора</h3>
-        <label for="names">Участники — по одному в строке</label>
-        <textarea id="names" style="min-height:180px" placeholder="Асель Нурланова — люблю кофе и книги&#10;Ерлан Сапаров&#10;Дана Кенжебаева — не ем сладкое"></textarea>
-        <p class="muted" style="margin:6px 0 0">Пожелание к подарку можно добавить через тире после имени.</p>
-        <div class="row" style="margin-top:16px"><button class="btn" id="go">Провести жеребьёвку</button></div>
-        <p class="err" id="aerr"></p>
-        <div id="codes"></div>
+      <div class="box">
+        <h3>Записаться в игру</h3>
+        <p>Регистрация проходит в нашей коробке на сайте «Тайный Санта». Укажите имя и пожелания к подарку — после жеребьёвки там же появится ваш подопечный.</p>
+        <a class="btn" href="https://santa-secret.ru/box/1rD9wY?join=m9PDGW1zyM2gpRe" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;padding:14px 28px;border-radius:999px;font-weight:700;text-decoration:none">Зарегистрироваться</a>
       </div>
       <div class="box">
         <h3>Как это работает</h3>
         <ol style="margin:0;padding-left:20px">
-          <li>Организатор открывает вкладку «Я организатор», вписывает всех участников и нажимает «Провести жеребьёвку».</li>
-          <li>Для каждого появляется личный код. На экране организатора не видно, кто кому выпал: пары спрятаны внутри кодов.</li>
-          <li>Кнопкой «Копировать» организатор отправляет каждому его код в личные сообщения вместе с этим файлом.</li>
-          <li>Участник открывает файл, вводит код и вскрывает конверт.</li>
+          <li>Нажмите «Зарегистрироваться» и войдите по почте или телефону.</li>
+          <li>Впишите имя и что хотели бы получить в подарок.</li>
+          <li>Организатор проводит жеребьёвку, когда все запишутся.</li>
+          <li>Вы получите уведомление и увидите в коробке своего подопечного.</li>
         </ol>
       </div>
     </div>
@@ -317,34 +305,6 @@ $('wheel').innerHTML=fines.map((f,i)=>{const a0=(i*90-90)*Math.PI/180,a1=((i+1)*
 let rot=0;
 $('spin').onclick=()=>{const i=Math.floor(Math.random()*4);rot+=1440+((360-(i*90+45)-(rot%360))+360)%360;$('wheel').style.transform=`rotate(${rot}deg)`;$('verdict').textContent='Суд совещается…';$('spin').disabled=true;
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{$('verdict').textContent='Приговор: '+fines[i].toLowerCase()+'!';$('spin').disabled=false},red?100:4100)};
-
-/* offline draw: each code carries its pair, lightly scrambled */
-const setErr=(id,t)=>{$(id).textContent=t||''};
-const kb=new TextEncoder().encode('ТайныйСанта2026·ЮУ');
-const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach((v,i)=>s+=String.fromCharCode(v^kb[i%kb.length]^((i*37)&255)));return 'SANTA-'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-const dec=c=>{let t=c.trim().replace(/\s+/g,'').replace(/^SANTA-/i,'').replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^kb[i%kb.length]^((i*37)&255);return JSON.parse(new TextDecoder().decode(b))};
-const tab=o=>{$('tabU').setAttribute('aria-pressed',!o);$('tabO').setAttribute('aria-pressed',o);$('pU').hidden=o;$('pO').hidden=!o};
-$('tabU').onclick=()=>tab(false);$('tabO').onclick=()=>tab(true);
-$('fu').onsubmit=e=>{e.preventDefault();$('ures').innerHTML='';let d;
-  try{d=dec($('code').value);if(!d||!d.g||!d.r)throw 0}catch(_){return setErr('uerr','Код не распознан. Скопируйте его полностью, без лишних символов.')}
-  setErr('uerr','');
-  $('ures').innerHTML='<p style="margin:16px 0 10px"><b></b>, ваш подопечный в конверте:</p><button class="env" id="env"><b>✉</b><small>Нажмите, чтобы вскрыть. Убедитесь, что никто не смотрит в экран!</small></button>';
-  $('ures').querySelector('p b').textContent=d.g;
-  $('env').onclick=()=>{$('env').innerHTML='<small>Вы — Тайный Санта для</small><b></b><small>Тсс… никому не говорите</small>';$('env').querySelector('b').textContent=d.r;
-    if(d.w&&!$('ures').querySelector('.wishbox')){const w=document.createElement('div');w.className='wishbox';w.textContent='Пожелания подопечного: '+d.w;$('ures').appendChild(w)}}};
-$('go').onclick=()=>{
-  const ppl=$('names').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.split(/\s+[—–-]\s+/);return{n:m[0].trim(),w:m.slice(1).join(' — ').trim()}});
-  const seen=new Set();for(const p of ppl){const k=p.n.toLowerCase();if(seen.has(k))return setErr('aerr','Имя «'+p.n+'» повторяется. Добавьте фамилию или инициал.');seen.add(k)}
-  if(ppl.length<3){$('codes').innerHTML='';return setErr('aerr','Нужно минимум 3 участника.')}
-  setErr('aerr','');
-  const o=ppl.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
-  const rows=o.map((p,i)=>{const r=o[(i+1)%o.length];return{n:p.n,c:enc({g:p.n,r:r.n,w:r.w})}}).sort((a,b)=>a.n.localeCompare(b.n,'ru'));
-  $('codes').innerHTML=`<h3 style="margin-top:22px">Коды участников (${rows.length})</h3><p class="muted">Отправьте каждому его сообщение лично. Повторная жеребьёвка создаёт новые коды — тогда старые не рассылайте.</p>`+
-    rows.map((r,i)=>`<div style="border-top:1px solid var(--line);padding:12px 0"><b>${esc(r.n)}</b><div class="row" style="margin-top:6px"><code style="flex:1 1 200px;font-size:13px;color:var(--mute)">${esc(r.c)}</code><button class="ghost" data-i="${i}">Копировать</button></div></div>`).join('');
-  $('codes').onclick=async ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;const r=rows[+b.dataset.i];
-    const msg=`${r.n}, привет! Ты участвуешь в игре «Тайный Санта».\nОткрой файл «Тайный Санта 2026», раздел «Жеребьёвка» → «Я участник», и введи свой секретный код:\n\n${r.c}\n\nВручение подарков — 18.12.2026 в 17:00. Тсс… никому не говори, кто тебе выпал!`;
-    try{await navigator.clipboard.writeText(msg);toast('Сообщение для '+r.n+' скопировано')}catch(_){toast('Выделите код и скопируйте вручную')}};
-};
 
 /* snow */
 const c=$('snow'),x=c.getContext('2d');let W,H,f=[];

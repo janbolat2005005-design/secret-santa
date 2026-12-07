@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кітап әлеміне саяхат</title>
+<meta name="description" content="«Кітап әлеміне саяхат» — кітаптар туралы онлайн викторина">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, happy school quiz show — big type, big buttons, instant feedback
+   IDEA: a game-show stage built from a library shelf
+   PICTURE: a shelf of books in the four answer colours; giant answer tiles
+   COLOUR: deep ink-blue stage, white question cards, red/blue/yellow/green answers, gold for winners
+   TYPE: Nunito 900 for everything loud, Nunito 700 for body; LAYOUT: one full screen per game phase */
+:root{color-scheme:dark;--bg:#1b2b6b;--bg2:#13205a;--ink:#fff;--mut:#c8d0f5;--card:#fff;--cink:#17203f;--r:#e21b3c;--b:#1368ce;--y:#d89e00;--g:#26890c;--gold:#ffc83d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 22px;font-weight:900;transition:transform .12s}
+button:active{transform:scale(.97)}button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{background:#fff;color:var(--cink);box-shadow:0 5px 0 #0003}.btn.go{background:var(--gold);color:#3a2700}.btn.ghost{background:#ffffff1f;color:#fff;box-shadow:none}
+input{width:100%;font-size:22px;padding:14px 16px;border-radius:14px;border:3px solid #ffffff40;background:#0e1a4a;text-align:center;font-weight:900}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100vh;display:flex;flex-direction:column}
+.scr{flex:1;display:flex;flex-direction:column;padding:clamp(14px,3vw,36px) max(4vw,14px);gap:clamp(12px,2vw,22px);animation:pop .3s ease}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--mut);font-weight:900}
+.pill{background:#ffffff1f;border-radius:99px;padding:6px 16px;color:#fff;white-space:nowrap}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(24px,4vw,40px);line-height:1.1;margin:0;font-weight:900;text-wrap:balance}
+.sub{color:var(--mut);margin:0;max-width:60ch}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;flex:1;max-width:1240px;margin:0 auto;width:100%}
+.hero .acts{display:grid;gap:12px;max-width:440px}.hero .acts button{font-size:20px;min-height:60px}
+.note{font-size:14px;color:var(--mut);font-weight:600}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:230px}}
+.qcard{background:var(--card);color:var(--cink);border-radius:20px;padding:clamp(16px,3vw,30px);text-align:center;font-size:clamp(22px,3.6vw,44px);font-weight:900;line-height:1.15;box-shadow:0 8px 0 #0003;text-wrap:balance}
+.mid{flex:1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:120px}
+.ring{width:clamp(90px,13vw,150px);aspect-ratio:1;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(30px,5vw,56px)}
+.stat{text-align:center;font-size:clamp(30px,5vw,56px);font-weight:900;line-height:1}.stat small{display:block;font-size:15px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.4vw,16px)}
+.tile{display:flex;align-items:center;gap:14px;border-radius:14px;padding:clamp(12px,2vw,22px);min-height:clamp(64px,10vh,110px);font-size:clamp(17px,2.4vw,30px);font-weight:900;color:#fff;text-align:left;box-shadow:0 5px 0 #0004;transition:opacity .3s}
+.tile svg{flex:none;width:clamp(30px,4vw,48px);height:clamp(30px,4vw,48px)}
+.r{background:var(--r)}.b{background:var(--b)}.y{background:var(--y)}.g{background:var(--g)}
+.tile.dim{opacity:.28}.tile .ck{margin-left:auto;font-size:1.3em}
+.cnt{margin-left:auto;background:#0003;border-radius:99px;padding:2px 12px;font-size:.8em}
+.pad{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pad .tile{flex-direction:column;justify-content:center;min-height:0;font-size:17px;text-align:center}.pad .tile svg{width:56px;height:56px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.big{font-size:clamp(44px,8vw,96px);font-weight:900;line-height:1}
+.pin{background:#fff;color:var(--cink);border-radius:20px;padding:14px 30px;display:inline-flex;flex-direction:column;align-items:center;box-shadow:0 8px 0 #0003}
+.pin small{font-size:15px;color:#59607d}.pin b{font-size:clamp(48px,9vw,110px);letter-spacing:.08em;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1000px}
+.chip{background:#ffffff26;border-radius:12px;padding:8px 16px;font-weight:900;animation:pop .25s}
+.chip.on{background:var(--g)}
+.lb{display:grid;gap:10px;width:min(760px,100%);margin:0 auto}
+.row{display:flex;align-items:center;gap:12px;background:#fff;color:var(--cink);border-radius:14px;padding:12px 18px;font-size:clamp(18px,2.4vw,26px);font-weight:900;animation:pop .35s both}
+.row i{font-style:normal;width:1.6em;color:#59607d}.row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row em{font-style:normal;white-space:nowrap}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,20px);width:min(760px,100%);margin:0 auto}
+.pod{flex:1;text-align:center;font-weight:900}.pod div{border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:10px;font-size:clamp(30px,5vw,56px);color:#3a2700}
+.pod p{margin:0 0 8px;font-size:clamp(16px,2.4vw,26px);overflow-wrap:anywhere}
+.fb{border-radius:20px;padding:30px;width:min(520px,100%)}
+.form{display:grid;gap:14px;width:min(440px,100%);margin:0 auto}
+.err{color:#ffb3bf;min-height:1.4em;font-size:15px}
+.conf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards;pointer-events:none}
+.foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}.mid{min-height:90px}}
+</style>
+<div id="app"></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const Q=[
+["Кітаптың ең алғашқы беті қалай аталады?",["Соңғы беті","Титул беті","Мазмұны","Мұқабасы"],1],
+["Кітаптың досы кім?",["Қалам","Дәптер","Оқырман","Сөмке"],2],
+["«Гарри Поттер» кітаптарының авторы кім?",["Джоан Роулинг","Астрид Линдгрен","Агата Кристи","Марк Твен"],0],
+["Гарридің ең жақын достары кімдер?",["Драко мен Невилл","Рон мен Гермиона","Фред пен Джордж","Седрик пен Драко"],1],
+["«Алиса ғажайыптар елінде» шығармасының басты кейіпкері кім?",["Ақ қоян","Қызыл ханшайым","Алиса","Мысық"],2],
+["«Күлше қыз» ертегісіндегі қыздың аяқ киімі қандай?",["Былғары етік","Шыны туфли","Күміс кебіс","Алтын аяқ киім"],1],
+["«Джунгли кітабы» шығармасындағы басты кейіпкер кім?",["Тарзан","Маугли","Балу","Багира"],1],
+["«Робинзон Крузо» аралда қанша жыл өмір сүрген?",["10 жыл","15 жыл","28 жыл","40 жыл"],2],
+["«Қызыл телпек» ертегісінде қыз әжесіне не апарады?",["Кітап пен гүл","Тамақ салынған себет","Ойыншық","Киім-кешек"],1],
+["Қай шығармада кейіпкер сиқырлы шкаф арқылы басқа әлемге өтеді?",["Гарри Поттер","Алиса ғажайыптар елінде","Нарния шежіресі","Джунгли кітабы"],2],
+["Кітапты басып шығаруға дайындайтын, мәтінді тексеріп, өңдейтін маман кім?",["Жазушы","Редактор","Суретші","Кітапханашы"],1],
+["Кітаптың мазмұны не үшін қажет?",["Кітаптың бағасын білу үшін","Авторды тану үшін","Қажетті бөлімді тез табу үшін","Кітаптың суреттерін көру үшін"],2],
+["Бір кітаптың бірнеше тілге аударылуы нені білдіреді?",["Кітаптың ескіргенін","Кітаптың кеңінен танымал болғанын","Кітаптың қысқарғанын","Кітаптың қайта жазылғанын"],1],
+["Кітаптағы суреттерді салатын маман кім?",["Редактор","Аудармашы","Иллюстратор","Баспагер"],2],
+["Әлемдегі ең танымал детектив кейіпкерлерінің бірі кім?",["Шерлок Холмс","Гарри Поттер","Робинзон Крузо","Маугли"],0]
+].map(([q,o,c])=>({q,o,c}));
+const LIM=20000,COL=['r','b','y','g'];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHP=['<polygon points="50,8 94,88 6,88"/>','<polygon points="50,4 94,50 50,96 6,50"/>','<circle cx="50" cy="50" r="44"/>','<rect x="8" y="8" width="84" height="84" rx="6"/>'];
+const shape=i=>`<svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true">${SHP[i]}</svg>`;
+const pts=(ms,streak)=>Math.round(1000*(1-Math.min(Math.max(ms,0),LIM)/LIM/2))+Math.min(streak-1,5)*100;
+const ls={get(){try{return JSON.parse(localStorage.getItem('kq')||'null')}catch(e){return null}},set(v){try{localStorage.setItem('kq',JSON.stringify(v))}catch(e){}}};
+let AC=null;
+function beep(f,d,t){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=t||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const MID=m=>440*2**((m-69)/12);
+function note(m,t,d,type,v){if(!m)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=MID(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(MUS.out);o.start(t);o.stop(t+d+.02)}
+const SONGS={
+ lobby:{bpm:116,mel:[72,76,79,76,77,81,79,0,76,79,84,79,81,79,76,0,74,77,81,77,79,77,74,0,72,76,79,84,83,79,74,0],bass:[48,48,53,53,50,50,55,55],tick:false},
+ q:{bpm:150,mel:[69,72,76,72,69,72,76,79,77,74,71,74,77,74,71,68,69,72,76,81,79,76,72,76,74,71,68,71,74,76,74,71],bass:[45,45,41,41,43,43,40,40],tick:true}};
+const MUS={on:true,cur:null,t:null,out:null,
+ play(name){if(this.cur===name&&this.t)return;this.stop();this.cur=name;if(!this.on||!name)return;
+  try{AC=AC||new AudioContext();AC.resume();if(!this.out){this.out=AC.createGain();this.out.gain.value=.7;this.out.connect(AC.destination)}}catch(e){return}
+  const S=SONGS[name],sp=60/S.bpm/2;let nx=AC.currentTime+.08,st=0;
+  this.t=setInterval(()=>{while(nx<AC.currentTime+.35){const i=st%S.mel.length;note(S.mel[i],nx,sp*.85,'square',.035);note(S.mel[i]?S.mel[i]-12:0,nx,sp*.6,'triangle',.05);
+   if(i%4===0)note(S.bass[(i/4|0)%S.bass.length],nx,sp*3.6,'triangle',.13);if(S.tick&&i%2===0)note(96,nx,.03,'square',.025);nx+=sp;st++}},90)},
+ stop(){clearInterval(this.t);this.t=null;this.cur=null}};
+function musicFor(){if(view!=='host'){MUS.stop();return}MUS.play(H.ph==='q'?'q':H.ph==='rev'||H.ph==='end'?null:'lobby');if(H.ph==='rev'||H.ph==='end')MUS.stop()}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*140));
+function confetti(){const c=['#e21b3c','#1368ce','#d89e00','#26890c','#ffc83d','#fff'];for(let i=0;i<90;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%6];d.style.animationDuration=2.5+Math.random()*2.5+'s';d.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),7000)}}
+const SHELF=`<svg viewBox="0 0 420 320" role="img" aria-label="Кітап сөресі"><ellipse cx="210" cy="300" rx="190" ry="14" fill="#0003"/>
+<rect x="20" y="282" width="380" height="16" rx="4" fill="#0e1a4a"/>
+${[['#e21b3c',40,150],['#1368ce',92,190],['#d89e00',150,130],['#26890c',196,170],['#ffc83d',248,110],['#e21b3c',282,160],['#1368ce',334,140]].map(([c,x,h],i)=>`<g transform="translate(${x} ${282-h})"><rect width="${i%2?48:40}" height="${h}" rx="5" fill="${c}"/><rect width="${i%2?48:40}" height="${h}" rx="5" fill="url(#sh)"/><rect x="6" y="18" width="${i%2?36:28}" height="6" rx="3" fill="#fff8"/><rect x="6" y="${h-30}" width="${i%2?36:28}" height="6" rx="3" fill="#fff8"/></g>`).join('')}
+<g transform="translate(110 60) rotate(-6)"><path d="M0 40 Q50 10 100 40 Q150 10 200 40 L200 70 Q150 44 100 70 Q50 44 0 70Z" fill="#fff"/><path d="M100 40 L100 70" stroke="#c8d0f5" stroke-width="3"/><path d="M18 46 Q50 30 84 48M18 56 Q50 40 84 58M116 48 Q150 30 182 46M116 58 Q150 40 182 56" stroke="#c8d0f5" stroke-width="3" fill="none"/></g>
+<g fill="#ffc83d"><path d="M60 40l6 14 15 1-12 9 4 15-13-8-13 8 4-15-12-9 15-1z"/><path d="M360 30l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/></g>
+<defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs></svg>`;
+
+const ROLE='player',PWH='0f2bb28cd25e9a03f052832d605e670757fa5f3b9e1326df240f95f51d051bbb';let AUTH=false,PWERR='';try{AUTH=sessionStorage.getItem('kqa')===PWH}catch(e){}
+let RM=typeof Peer!=='undefined',canHost=RM,ready=true,view='home';const PFX='kitapq-7k2-';
+
+
+
+/* ---------- HOST ---------- */
+const H={conns:[],mode:'online',R:null,pin:'',ph:'lobby',qi:-1,t0:0,pl:{},teams:[],mark:new Set(),err:''};
+function onPlayer(c,d){if(!d||typeof d!=='object')return;const n=typeof d.n==='string'?d.n.trim().slice(0,18):'';if(!n)return;c._n=n;const o=H.pl[n];const a=d.a&&typeof d.a==='object'?d.a:{};H.pl[n]={a:{...(o?o.a:{}),...a},on:true};
+ if(!o||!o.on){sendTo(c);}if(H.ph==='lobby')render();else if(H.ph==='q')tick()}
+function done(){return H.ph==='q'?H.qi:H.qi+1}
+function scores(){const out={};if(H.mode==='teams'){H.teams.forEach(t=>out[t.n]=t.s);return out}
+ const u=done();for(const n in H.pl){const a=H.pl[n].a;let s=0,st=0;for(let i=0;i<u;i++){const v=a['q'+i];if(Array.isArray(v)&&v[0]===Q[i].c&&+v[1]<=LIM+1500){st++;s+=pts(+v[1]||0,st)}else st=0}out[n]=s}return out}
+const ranked=()=>Object.entries(scores()).sort((a,b)=>b[1]-a[1]);
+const left=()=>Math.max(0,LIM-(Date.now()-H.t0));
+const online=()=>Object.values(H.pl).filter(p=>p.on).length;
+const answered=()=>Object.values(H.pl).filter(p=>p.a['q'+H.qi]).length;
+function stateObj(){const d={ph:H.ph,qi:H.qi,left:H.ph==='q'?left():0,sc:scores()};if(H.ph!=='q'&&H.ph!=='lobby'&&H.qi>=0)d.c=Q[H.qi].c;return d}
+function sendTo(c){try{if(c.open)c.send(stateObj())}catch(e){}}
+function bcast(){if(!H.R)return;const d=stateObj();for(const c of H.conns)try{if(c.open)c.send(d)}catch(e){}}
+function hostOnline(){view='host';H.mode='online';H.ph='lobby';H.qi=-1;H.pl={};H.err='';H.pin=String(1000+Math.floor(Math.random()*9000));render();
+ H.conns=[];const mk=()=>{H.R=new Peer(PFX+H.pin);H.R.on('error',e=>{if(e.type==='unavailable-id'){H.pin=String(1000+Math.floor(Math.random()*9000));H.R.destroy();mk();render()}else if(e.type!=='peer-unavailable'){H.err='Байланыс қатесі: интернетті тексеріп, бетті жаңартыңыз.';render()}});
+ H.R.on('disconnected',()=>{try{H.R.reconnect()}catch(e){}});
+ H.R.on('connection',c=>{H.conns.push(c);c.on('data',d=>onPlayer(c,d));c.on('close',()=>{H.conns=H.conns.filter(x=>x!==c);if(c._n&&H.pl[c._n]&&!H.conns.some(x=>x._n===c._n))H.pl[c._n].on=false;if(H.ph==='lobby')render()})})};
+ try{mk()}catch(e){H.err='Байланыс ашылмады. Бетті жаңартыңыз.';render()}}
+
+function next(){if(H.ph==='lobby'||H.ph==='lb'){if(H.qi+1>=Q.length){H.ph='end';fanfare();confetti()}else{H.qi++;H.ph='q';H.t0=Date.now();H.mark=new Set();beep(880,.15)}}
+ else if(H.ph==='q')reveal();else if(H.ph==='rev'){if(H.mode==='teams')H.teams.forEach((t,i)=>{if(H.mark.has(i))t.s+=1000});H.ph=H.qi+1>=Q.length?'end':'lb';if(H.ph==='end'){fanfare();confetti()}}
+ render();bcast()}
+function reveal(){if(H.ph!=='q')return;H.ph='rev';beep(660,.2);setTimeout(()=>beep(990,.3),160);render();bcast()}
+let lastB=0;function tick(){if(view==='host'&&H.ph==='q'){const l=left();const t=document.getElementById('tm'),c=document.getElementById('rc'),a=document.getElementById('an');
+ if(t)t.textContent=Math.ceil(l/1000);if(c)c.style.strokeDashoffset=276.5*(1-l/LIM);if(a)a.textContent=answered();
+ if(l<=0||(H.mode==='online'&&online()>0&&answered()>=online()))reveal()}
+ if(view==='host'&&Date.now()-lastB>1500){lastB=Date.now();bcast()}
+ if(view==='play')ptick()}
+setInterval(tick,200);
+
+function hostView(){const q=Q[H.qi];const tb=`<div class="top"><span class="pill">${H.qi+1} / ${Q.length}</span>${H.mode==='online'?`<span class="pill">PIN: ${esc(H.pin)}</span>`:'<span class="pill">Топтық ойын</span>'}</div>`;
+ if(H.ph==='lobby'){const ps=Object.entries(H.pl).filter(([,p])=>p.on);
+  return `<div class="scr"><div class="center"><h2>📚 «Кітап әлеміне саяхат»</h2>
+  <p class="sub">Телефоннан осы сайтты ашып, «Ойынға қосылу» батырмасын басыңыз да, PIN-кодты енгізіңіз.</p>
+  ${location.protocol.startsWith('http')?`<div class="pill" style="font-size:clamp(18px,2.4vw,28px)">${esc(location.host+location.pathname.replace(/(index|organizer)\.html$/,''))}</div>`:''}
+  <div class="pin"><small>Ойын PIN-коды</small><b>${esc(H.pin)}</b></div><div class="err">${esc(H.err)}</div>
+  <div class="stat">${ps.length}<small>ойыншы қосылды</small></div>
+  <div class="chips">${ps.map(([n])=>`<span class="chip">${esc(n)}</span>`).join('')||'<span class="note">Ойыншыларды күтудеміз…</span>'}</div></div>
+  <div class="foot"><button class="btn ghost" data-a="home">Шығу</button><button class="btn go" data-a="next" ${ps.length?'':'disabled'}>Бастау →</button></div></div>`}
+ if(H.ph==='q'||H.ph==='rev'){const rev=H.ph==='rev';const cn=[0,0,0,0];if(rev&&H.mode==='online')for(const p of Object.values(H.pl)){const v=p.a['q'+H.qi];if(Array.isArray(v)&&cn[v[0]]!==undefined)cn[v[0]]++}
+  const l=left();return `<div class="scr">${tb}<div class="qcard">${esc(q.q)}</div>
+  <div class="mid">${rev?`<h2>${H.mode==='teams'?'Қай топтар дұрыс жауап берді?':'Дұрыс жауап: '+'ABCD'[q.c]}</h2>`:`<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff22" stroke-width="10"/><circle id="rc" cx="50" cy="50" r="44" fill="none" stroke="#ffc83d" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" style="stroke-dashoffset:${276.5*(1-l/LIM)};transition:stroke-dashoffset .2s linear"/></svg><b id="tm">${Math.ceil(l/1000)}</b></div>`}
+  ${H.mode==='online'?`<div class="stat"><span id="an">${answered()}</span><small>жауап берді</small></div>`:''}</div>
+  ${rev&&H.mode==='teams'?`<div class="chips">${H.teams.map((t,i)=>`<button class="chip ${H.mark.has(i)?'on':''}" data-t="${i}">${esc(t.n)}</button>`).join('')}</div>`:''}
+  <div class="tiles">${q.o.map((o,i)=>`<div class="tile ${COL[i]} ${rev&&i!==q.c?'dim':''}">${shape(i)}<span>${esc(o)}</span>${rev&&H.mode==='online'?`<span class="cnt">${cn[i]}</span>`:''}${rev&&i===q.c?'<span class="ck">✓</span>':''}</div>`).join('')}</div>
+  <div class="foot"><button class="btn ${rev?'go':'ghost'}" data-a="next">${rev?'Нәтиже →':'Уақытты тоқтату'}</button></div></div>`}
+ const r=ranked();
+ if(H.ph==='lb')return `<div class="scr">${tb}<h2 style="text-align:center">Көшбасшылар</h2><div class="lb">${r.slice(0,5).map(([n,s],i)=>`<div class="row" style="animation-delay:${i*.08}s"><i>${i+1}</i><span>${esc(n)}</span><em>${s}</em></div>`).join('')||'<p class="sub">Ойыншылар жоқ</p>'}</div>
+  <div class="foot"><button class="btn go" data-a="next">${H.qi+1>=Q.length?'Финал →':'Келесі сұрақ →'}</button></div></div>`;
+ const h=[150,110,80],cl=['#ffc83d','#dfe5f5','#e8a36a'],ord=[1,0,2].filter(i=>r[i]);
+ return `<div class="scr"><div class="center"><h1>Жеңімпаздар!</h1>
+  <div class="podium">${ord.map(i=>`<div class="pod"><p>${esc(r[i][0])}<br><small>${r[i][1]} ұпай</small></p><div style="height:${h[i]*1.4}px;background:${cl[i]}">${i+1}</div></div>`).join('')}</div>
+  <div class="lb">${r.slice(3,10).map(([n,s],i)=>`<div class="row"><i>${i+4}</i><span>${esc(n)}</span><em>${s}</em></div>`).join('')}</div></div>
+  <div class="foot"><button class="btn ghost" data-a="home">Басты бет</button></div></div>`}
+
+/* ---------- TEAMS SETUP ---------- */
+let TN=['1-топ','2-топ','3-топ','4-топ'];
+const teamsView=()=>`<div class="scr"><div class="center"><h2>Топтармен ойнау</h2><p class="sub">Бір экран, телефон керек емес. Топтар жауапты қағазға жазады немесе қол көтереді, жүргізуші дұрыс жауап берген топтарды белгілейді. Әр дұрыс жауап — 1000 ұпай.</p>
+ <div class="form">${TN.map((n,i)=>`<input data-tn="${i}" value="${esc(n)}" maxlength="18" aria-label="${i+1}-топтың аты">`).join('')}
+ <div style="display:flex;gap:10px"><button class="btn ghost" data-a="tm" style="flex:1" ${TN.length<=2?'disabled':''}>− Топ</button><button class="btn ghost" data-a="tp" style="flex:1" ${TN.length>=8?'disabled':''}>+ Топ</button></div>
+ <button class="btn go" data-a="tgo">Бастау →</button><button class="btn ghost" data-a="home">Артқа</button></div></div></div>`;
+
+/* ---------- PLAYER ---------- */
+const P={R:null,pin:'',n:'',a:{},ok:{},st:null,start:0,key:'',err:''};
+async function joinGame(pin,n){P.err='';if(!/^\d{4}$/.test(pin)){P.err='PIN — 4 сан.';return render()}if(!n){P.err='Атыңызды жазыңыз.';return render()}
+ if(!RM){P.err='Байланыс кітапханасы жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.';return render()}
+ const sv=ls.get();if(!sv||sv.pin!==pin||sv.n!==n){P.a={};P.ok={}}else{P.a=sv.a||{};P.ok=sv.ok||{}}
+ P.pin=pin;P.n=n;P.err='Қосылуда…';render();
+ P.R&&P.R.destroy();P.R=new Peer();let joined=false;
+ const conn=()=>{const c=P.R.connect(PFX+pin,{reliable:true});P.c=c;c.on('open',()=>{c.send({n,a:P.a});if(!joined){joined=true;P.err='';view='play';P.key='';save();render()}});c.on('data',d=>onSt({data:d}));c.on('close',()=>{if(view==='play')setTimeout(()=>{if(view==='play'&&P.R&&!P.R.destroyed)conn()},2000)})};
+ P.R.on('open',conn);P.R.on('disconnected',()=>{try{P.R.reconnect()}catch(e){}});
+ P.R.on('error',e=>{if(e.type==='peer-unavailable'){if(view==='play')setTimeout(()=>{if(view==='play')conn()},3000);else{P.err='Мұндай PIN-мен ойын табылмады. Тексеріп, қайта көріңіз.';render()}}else if(!joined){P.err='Қосылу сәтсіз болды. Интернетті тексеріңіз.';render()}})}
+const save=()=>ls.set({pin:P.pin,n:P.n,a:P.a,ok:P.ok});
+function onSt(m){const d=m.data;if(!d||typeof d!=='object'||typeof d.qi!=='number')return;const pr=P.st;P.st=d;
+ if(d.ph==='q'&&(!pr||pr.qi!==d.qi||pr.ph!=='q'))P.start=Date.now()-(LIM-(+d.left||0));
+ if(d.ph!=='q'&&d.ph!=='lobby'&&typeof d.c==='number'&&!(('q'+d.qi) in P.ok)){const v=P.a['q'+d.qi];P.ok['q'+d.qi]=!!(v&&v[0]===d.c);save();if(view==='play'){P.ok['q'+d.qi]?beep(990,.3):beep(200,.3,'sawtooth')}}
+ const k=d.ph+':'+d.qi;if(k!==P.key){P.key=k;render()}}
+function answer(i){const d=P.st;if(!d||d.ph!=='q'||P.a['q'+d.qi])return;const ms=Date.now()-P.start;if(ms>LIM+500)return;
+ P.a['q'+d.qi]=[i,ms];save();try{P.c&&P.c.open&&P.c.send({n:P.n,a:P.a})}catch(e){}beep(520,.1);render()}
+function ptick(){const d=P.st,t=document.getElementById('pt');if(t&&d&&d.ph==='q')t.textContent=Math.max(0,Math.ceil((LIM-(Date.now()-P.start))/1000))}
+function myRank(){const sc=P.st&&P.st.sc||{};const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]);const i=r.findIndex(x=>x[0]===P.n);return{s:+(sc[P.n])||0,rk:i+1,of:r.length}}
+function lastGain(qi){let st=0,g=0;for(let i=0;i<=qi;i++){if(P.ok['q'+i]){st++;g=pts(+P.a['q'+i][1]||0,st)}else{st=0;g=0}}return g}
+function playView(){const d=P.st,me=myRank();const tb=`<div class="top"><span class="pill">${esc(P.n)}</span><span class="pill">${me.s} ұпай</span></div>`;
+ if(!d||d.ph==='lobby')return `<div class="scr">${tb}<div class="center"><div class="big">✓</div><h2>Сен ойындасың!</h2><p class="sub">Атың экранда көрінуі керек. Жүргізуші бастағанша күте тұр.</p></div></div>`;
+ const q=Q[d.qi];if(!q)return '';const v=P.a['q'+d.qi];
+ if(d.ph==='q'){if(v)return `<div class="scr">${tb}<div class="center"><div class="tile ${COL[v[0]]}" style="width:120px;height:120px;justify-content:center">${shape(v[0])}</div><h2>Жауап қабылданды!</h2><p class="sub">Басқалар жауап бергенше күте тұр…</p></div></div>`;
+  return `<div class="scr" style="padding-bottom:max(14px,env(safe-area-inset-bottom))"><div class="top"><span class="pill">${d.qi+1} / ${Q.length}</span><span class="pill" id="pt">${Math.ceil((+d.left||0)/1000)}</span></div>
+  <p style="margin:0;font-size:18px;text-align:center">${esc(q.q)}</p>
+  <div class="pad">${q.o.map((o,i)=>`<button class="tile ${COL[i]}" data-ans="${i}">${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div></div>`}
+ if(d.ph==='rev'||d.ph==='lb'){const ok=P.ok['q'+d.qi];const g=ok?lastGain(d.qi):0;
+  return `<div class="scr">${tb}<div class="center"><div class="fb" style="background:${ok?'var(--g)':'var(--r)'}"><div class="big">${ok?'Дұрыс!':v?'Қате':'Уақыт бітті'}</div>${ok?`<h2>+${g}</h2>`:`<p>Дұрыс жауап: ${esc(q.o[q.c])}</p>`}</div>
+  ${me.rk?`<h2>${me.rk}-орын <small class="note">/ ${me.of}</small></h2>`:''}</div></div>`}
+ if(me.rk===1&&!P.cf){P.cf=1;confetti();fanfare()}
+ return `<div class="scr">${tb}<div class="center"><h2>Ойын аяқталды!</h2><div class="big">${me.rk?me.rk+'-орын':'—'}</div><h2>${me.s} ұпай</h2><p class="sub">${me.rk&&me.rk<=3?'Жарайсың, сен жүлдегерсің!':'Кітап оқи бер — келесі жолы жеңесің!'}</p></div></div>`}
+
+/* ---------- HOME / JOIN ---------- */
+function homeView(){
+ if(ROLE==='host'&&!AUTH)return `<div class="scr"><div class="hero"><div style="display:grid;gap:18px"><h1>Ұйымдастырушы</h1><p class="sub">«Кітап әлеміне саяхат» викторинасын басқару үшін құпиясөзді енгізіңіз.</p>
+ <form class="form" id="pf" style="margin:0"><input id="pw" type="password" placeholder="Құпиясөз" autocomplete="current-password" aria-label="Құпиясөз"><div class="err">${esc(PWERR)}</div><button class="btn go" type="submit">Кіру</button></form></div>${SHELF}</div></div>`;
+ return `<div class="scr"><div class="hero"><div style="display:grid;gap:18px">
+ <h1>Кітап әлеміне саяхат</h1><p class="sub">15 сұрақ, әр сұраққа 20 секунд. Тез әрі дұрыс жауап берген көп ұпай жинайды, қатарынан дұрыс жауап — қосымша бонус!</p>
+ <div class="acts">${ROLE==='host'?`<button class="btn go" data-a="host" ${RM?'':'disabled'}>Онлайн ойын ашу (PIN)</button>
+ <button class="btn" data-a="teams">Топтармен ойнау (бір экран)</button>`:`<button class="btn go" data-a="join">Ойынға қосылу</button>`}</div>
+ <p class="note">${ROLE==='host'?(RM?'Ойынды проекторда ашыңыз. Ойыншылар телефоннан сайтқа кіріп, экрандағы PIN-ды енгізеді.':'Онлайн байланыс жүктелмеді — топтық режим жұмыс істейді.'):'PIN-кодты үлкен экраннан қараңыз.'}</p></div>${SHELF}</div></div>`}
+function joinView(){const sv=ls.get()||{};return `<div class="scr"><div class="center"><h2>Ойынға қосылу</h2>
+ <form class="form" id="jf"><input id="jp" inputmode="numeric" maxlength="4" placeholder="PIN-код" autocomplete="off" value="${esc(P.pin||sv.pin||'')}" aria-label="PIN-код">
+ <input id="jn" maxlength="18" placeholder="Атың" autocomplete="off" value="${esc(P.n||sv.n||'')}" aria-label="Атың" style="font-size:20px">
+ <div class="err">${esc(P.err)}</div><button class="btn go" type="submit">Кіру!</button><button class="btn ghost" type="button" data-a="home">Артқа</button></form></div></div>`}
+
+function render(){app.innerHTML=(view==='home'?homeView():view==='join'?joinView():view==='teams'?teamsView():view==='host'?hostView():playView())+(view==='host'?`<button class="btn ghost" data-a="mus" style="position:fixed;left:14px;bottom:14px;min-height:40px;padding:6px 14px;font-size:14px">Музыка: ${MUS.on?'қосулы':'өшірулі'}</button>`:'');musicFor()}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.dataset.ans!==undefined)return answer(+b.dataset.ans);
+ if(b.dataset.t!==undefined){const i=+b.dataset.t;H.mark.has(i)?H.mark.delete(i):H.mark.add(i);b.classList.toggle('on');return}
+ if(a==='home'){if(H.R){try{H.R.destroy()}catch(e){}H.R=null}if(P.R){try{P.R.destroy()}catch(e){}P.R=null}view='home';P.st=null;P.cf=0;render()}
+ else if(a==='join'){view='join';render()}
+ else if(a==='host'&&ROLE==='host'&&AUTH)hostOnline();
+ else if(a==='teams'&&ROLE==='host'&&AUTH){view='teams';render()}
+ else if(a==='tp'){TN.push((TN.length+1)+'-топ');render()}
+ else if(a==='tm'){TN.pop();render()}
+ else if(a==='tgo'){H.mode='teams';H.R=null;H.teams=TN.map((n,i)=>({n:n.trim()||(i+1)+'-топ',s:0}));H.ph='lobby';H.qi=-1;view='host';next()}
+ else if(a==='next')next();
+ else if(a==='mus'){MUS.on=!MUS.on;if(!MUS.on)MUS.stop();render()}});
+app.addEventListener('input',e=>{const i=e.target.dataset.tn;if(i!==undefined)TN[+i]=e.target.value});
+app.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='pf'){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document.getElementById('pw').value.trim()));const hx=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(hx===PWH){AUTH=true;PWERR='';try{sessionStorage.setItem('kqa',PWH)}catch(e){}}else PWERR='Құпиясөз қате.'}catch(er){PWERR='Браузер құпиясөзді тексере алмады.'}render();return}joinGame(document.getElementById('jp').value.trim(),document.getElementById('jn').value.trim().replace(/[\x00-\x1f]/g,'').replace(/[\u200b-\u200f\u2028-\u202e]/g,'').slice(0,18))});
+render();
+}
+</script>
+</body></html>
